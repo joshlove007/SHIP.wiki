@@ -28,6 +28,7 @@ The key benefit is the first two rows: SSO for admins, and admin passwords never
 - **Entra ID becomes a path to on-premises admin.** If your admins sign in with Entra, whoever controls an admin's Entra
   sign-in controls that admin in SHIP. With Entra Connect you're usually coupled this way already, but it makes
   phishing-resistant MFA and Conditional Access on admin accounts important.
+- **Verified on Windows Server 2025.** Running as SYSTEM on a DC, the broker gets a full impersonation token for a user by S4U, and LDAP connections it opens while impersonating are seen by AD as that user, both via `localhost` and the DC's own name. No delegation settings are needed. Members of *Protected Users* still have to be tested.
 - **It's Active Directory only.** S4U is a Windows feature. In Direct LDAP mode (Samba AD, OpenLDAP) the console binds with
   the admin's password, and asks for it when the console is opened.
 
