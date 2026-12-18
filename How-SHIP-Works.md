@@ -33,6 +33,17 @@ account, which also works with Samba AD and OpenLDAP. See [[Connection Modes]].
 4. The broker sets the new password using a narrowly delegated managed service account (gMSA). That account can reset
    passwords only in the OUs you chose, and never on protected admin accounts.
 
+### A user signs in (broker mode)
+
+1. The user enters their username and password on the SHIP sign-in page.
+2. The portal passes them to the broker over the pinned channel. The **broker** checks the password with Windows itself.
+3. The broker answers with a session ticket: signed with a key that only exists in the broker's memory, valid for 8 hours,
+   and tied to that one browser session. The portal keeps it in an encrypted, HTTP-only cookie.
+4. Every later request for the user (for example *My profile*) carries the ticket. The broker checks it, looks the account up
+   again (so disabling an account ends its sessions immediately) and reads the directory **as that user**.
+5. Sessions end after 30 minutes without activity, when the user signs out, when the ticket expires, or when either the portal
+   or the broker restarts.
+
 ### An admin resets someone's password in the console (broker mode)
 
 1. The admin signs in to SHIP with Microsoft Entra ID (or their AD password).

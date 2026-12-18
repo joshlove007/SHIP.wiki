@@ -76,3 +76,28 @@ It's safe to run the same command again if pairing was interrupted.
 
 To move the broker to a different portal, run `enroll` with a new command. To pair a different broker with the portal, delete
 `broker.json` from the portal's config folder and restart the container (an admin option in the UI will replace this).
+
+## Event log
+
+The broker writes to the Windows **Application** log under the source **SHIP Broker**. Sign-ins and refusals are recorded
+here so you have an audit trail on the DC itself.
+
+| Event ID | Meaning |
+|---|---|
+| 1001 | Sign-in succeeded |
+| 1002 | Sign-in refused (the reason is in the text: no such user, wrong password, account not allowed) |
+| 1003 | Sign-in throttled after repeated attempts for one account |
+| 1004 | Windows refused a logon for a specific reason (expired, locked out, disabled, logon hours) |
+| 1005 / 1006 / 1007 | Password changed / password change refused / Windows refused a password change |
+| 2001 | Connected to the SHIP portal |
+| 2002 to 2006 | Channel problems (portal not reading answers, overload, unexpected or rejected requests) |
+| 3001 to 3005 | Service problems (unsafe settings folder, not paired, certificate missing, portal unreachable, reconnecting) |
+
+Wrong passwords, unknown users and disallowed accounts all look the same to the person signing in, and every failed attempt
+takes at least 3.5 seconds, so SHIP can't be used to find out which usernames exist. The event log tells the admin exactly
+what happened.
+
+## Accounts that can't sign in through SHIP
+
+The built-in **Administrator**, **Guest** and **krbtgt** accounts, computer accounts and disabled accounts are always
+refused. Use a named admin account instead.

@@ -7,10 +7,12 @@ web container. Direct LDAP mode (Samba AD, OpenLDAP) follows.
 |---|---|
 | Portal shell: light/dark theme, security headers, Organizr embedding, reverse-proxy support | ✅ Done |
 | Container image: non-root, read-only, multi-arch (amd64/arm64), built-in health check | ✅ Done |
-| Broker channel: pairing, certificate pinning both ways, replay protection, port isolation | 🔄 In review |
-| Broker directory operations on Active Directory, broker-signed session tickets | 🔜 Next |
-| Sign-in through the broker: AD password, then Microsoft Entra ID | 🔜 Next |
-| Self-service: forgot password with broker-owned one-time codes, change password with live policy checklist | Planned |
+| Broker channel: pairing, certificate pinning both ways, replay protection, port isolation | ✅ Done |
+| Broker directory operations on Active Directory, broker-signed session tickets | 🔄 In review (tested live on Server 2025) |
+| Sign-in through the broker with the AD password, and a My profile page | 🔄 In review (tested live) |
+| Sign-in with Microsoft Entra ID | Planned |
+| Self-service: change password (also for expired passwords) with a live policy checklist | 🔜 Next |
+| Self-service: forgot password with broker-owned one-time codes | Planned |
 | Self-service: profile and photo editing, new account registration (optional email verification and approval) | Planned |
 | Admin console as the signed-in admin (S4U): users, groups, computers and OUs; reset, unlock, enable/disable, move, membership, attribute editor | Planned |
 | Per-action passkey confirmation for dangerous admin actions | Planned |
