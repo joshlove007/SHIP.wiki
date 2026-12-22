@@ -34,6 +34,7 @@ directory. A small broker service on a domain controller checks proof from the p
 | Change what SHIP's emails say | [Email templates](Email-Templates) |
 | Watch SHIP with syslog, Prometheus and Grafana | [Monitoring](Monitoring) |
 | Bring your PWM settings and users' answers along | [Migrating from PWM](Migrating-from-PWM) |
+| Show SHIP as a tab in HomePort or another home portal | [Show SHIP inside HomePort](Show-SHIP-inside-HomePort) |
 | Work out what went wrong | [Troubleshooting](Troubleshooting) |
 | Get a quick answer | [FAQ](FAQ) |
 
