@@ -1,38 +1,55 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/joshlove007/SHIP/main/docs/branding/ship-mark-128.png" alt="SHIP" width="96">
+  <img src="images/ship-mark.png" alt="SHIP" width="96">
 </p>
 
 # Welcome to the SHIP wiki
 
-**SHIP (Self-Hosted Identity Portal)** is a web portal for your directory. Users reset forgotten passwords, change
-passwords and keep their profile and photo up to date. Admins get the everyday tools from *Active Directory Users and
-Computers* in the browser. It's meant to replace [PWM](https://github.com/pwm-project/pwm) and
-[LDAP Account Manager](https://github.com/LDAPAccountManager/lam) for homelabs and small businesses.
+**SHIP (Self-Hosted Identity Portal)** is a web portal for Active Directory. People reset a forgotten password, change
+it and keep their profile up to date; parents look after their kids' accounts; the helpdesk helps callers after checking
+who they are; and admins get what they use **Active Directory Users and Computers** for, in the browser. It replaces
+[PWM](https://github.com/pwm-project/pwm) and [LDAP Account Manager](https://github.com/LDAPAccountManager/lam) for
+homelabs, families and small businesses.
 
-What makes SHIP different is **where the power lives**. Password portals usually keep a privileged directory account's
-password on the web server, often encrypted with a key stored right next to it. If that server is compromised, so is your
-directory. SHIP can run with **no directory credential in the web container at all**. A small broker on a domain controller
-does the privileged work, and only after checking proof from the person asking.
+What makes SHIP different is **where the power lives**: the web container holds no credential that can change your
+directory. A small broker service on a domain controller checks proof from the person asking and does the work as them.
+[How SHIP works](How-SHIP-Works) explains it in a few minutes.
 
-> **Project status:** early development. See [[Roadmap]] for what works today and what's coming.
+![Home in SHIP, with app tiles](images/home.png)
+
+> **Status:** 1.0 release candidate. SHIP is feature-complete for 1.0 and in beta use; releases are tagged
+> `0.1.0-beta.N` until v1.0.0. These pages are published from [`docs/wiki`](https://github.com/joshlove007/SHIP/tree/main/docs/wiki)
+> in the repository, so fixes to them come in as pull requests.
 
 ## Start here
 
 | If you want to... | Read |
 |---|---|
-| Understand the moving parts | [[How SHIP Works]] |
-| Know why the broker trusts (or doesn't trust) a request | [[Security Model]] |
-| Choose between the broker and a plain LDAP connection | [[Connection Modes]] |
-| Understand how admin actions are performed | [[Admin Actions and S4U]] |
-| Install the broker on a domain controller | [[Installing the Broker]] |
-| Ask "why not just encrypt the password?" | [[FAQ]] |
+| Install SHIP from scratch | [Installation](Installation) |
+| Move a new version in | [Upgrading](Upgrading) |
+| Let people sign in with their Microsoft account | [Sign in with Microsoft](Sign-in-with-Microsoft) |
+| Let people reset a forgotten password, or create their own account | [Password recovery and registration](Password-Recovery-and-Registration) |
+| Find your way around the admin console | [Admin console tour](Admin-Console-Tour) |
+| Give a helpdesk group limited powers | [Helpdesk and delegation](Helpdesk-and-Delegation) |
+| Set up kids' accounts and sign-in hours | [Family accounts](Family-Accounts) |
+| Send codes to phones (ntfy, Gotify, Pushover, Telegram, Signal) | [Push channels](Push-Channels) |
+| Change what SHIP's emails say | [Email templates](Email-Templates) |
+| Watch SHIP with syslog, Prometheus and Grafana | [Monitoring](Monitoring) |
+| Bring your PWM settings and users' answers along | [Migrating from PWM](Migrating-from-PWM) |
+| Work out what went wrong | [Troubleshooting](Troubleshooting) |
+| Get a quick answer | [FAQ](FAQ) |
 
-## Supported directories (planned for 1.0)
+## Reference
 
-- Microsoft Active Directory (broker mode or Direct LDAP mode)
-- Samba Active Directory (Direct LDAP mode)
-- OpenLDAP (Direct LDAP mode)
+The wiki is for doing things step by step. The documents in the repository are the full reference, and the wiki links
+to them instead of repeating them:
+
+- [architecture.md](https://github.com/joshlove007/SHIP/blob/main/docs/architecture.md): how SHIP is built and why
+- [deployment.md](https://github.com/joshlove007/SHIP/blob/main/docs/deployment.md): every container setting, metrics and extra host names
+- [broker.md](https://github.com/joshlove007/SHIP/blob/main/docs/broker.md): installing the broker, every policy setting and every event ID
+- [entra.md](https://github.com/joshlove007/SHIP/blob/main/docs/entra.md): Sign in with Microsoft in depth
+- [ldap.md](https://github.com/joshlove007/SHIP/blob/main/docs/ldap.md): direct LDAP mode for Samba AD, OpenLDAP or no broker
 
 ## Reporting security issues
 
-Please use [private vulnerability reporting](https://github.com/joshlove007/SHIP/security/advisories/new), not a public issue.
+Please use [private vulnerability reporting](https://github.com/joshlove007/SHIP/security/advisories/new), never a
+public issue. See [SECURITY.md](https://github.com/joshlove007/SHIP/blob/main/SECURITY.md).

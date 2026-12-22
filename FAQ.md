@@ -2,60 +2,78 @@
 
 ### Why not just encrypt the service account password?
 
-Because the key has to be somewhere the app can read it. PWM, for example, stores its LDAP proxy password encrypted, but the key
-is in the same configuration file. Anyone who can read the file (or one of its automatic backups) can decrypt it.
+Because the key has to be somewhere the app can read it. PWM, for example, stores its LDAP proxy password encrypted, but
+the key is in the same configuration file. Anything a process can use without a person present, someone with root on
+that machine can use too: they can read its memory, attach a debugger, or simply call the app's own API. SHIP removes the
+powerful credential from the web host instead of hiding it. See [How SHIP works](How-SHIP-Works).
 
-### Couldn't the password live only in memory, inside a compiled binary?
+### Is there any secret in the container at all?
 
-It's a natural idea, but it doesn't stop the attacker who matters. Anything a process can use without a human present, someone
-with root on the same machine can use too. Root can read process memory, attach a debugger, dump the heap, replace the binary,
-or simply call the app's own API and let it use the secret for them. Obfuscation only moves the key.
-
-Real isolation needs hardware, such as a key sealed in a TPM or a secure enclave, and typical NAS and small-server hardware
-doesn't offer that in a usable way. SHIP's answer is to **remove** the powerful credential from the web host (broker mode)
-rather than try to hide it.
-
-### Is there still any secret in the container?
-
-Yes, but none that can change your directory:
-
-- ASP.NET data protection keys, which encrypt cookies
-- the portal's channel certificate key, which lets the portal prove itself to the broker
-
-Both are in `/config/keys` (mode `0700`). Someone who steals them can pretend to be the portal *to the broker*, but every request
-still needs proof from a real user. See [[Security Model]].
-
-### How does the broker know it's talking to my SHIP and not an attacker?
-
-Certificate pinning in both directions, set up by a one-time pairing code, and the broker only ever connects out. See
-[Security Model: is this really our SHIP portal?](Security-Model#1-is-this-really-our-ship-portal).
-
-### What stops someone from telling the broker "I'm the admin"?
-
-The broker ignores who the portal *says* the user is. Every request needs proof the portal can't make: a token signed by
-Microsoft, a password the broker checks itself, a one-time code the broker generated, or a session ticket signed by the broker.
-See [Security Model: is this really the person they claim to be?](Security-Model#2-is-this-really-the-person-they-claim-to-be).
+Yes, but none that can change your directory: the keys that protect cookies, the key that proves the portal to the
+broker, and the certificate that redeems Microsoft sign-in codes. Someone who steals them can pretend to be the portal to
+the broker, but every request still needs proof from a real person. In direct LDAP mode the container also holds the
+service account's password; that's the trade-off of that mode.
 
 ### Does the broker need Domain Admin rights?
 
-The broker runs as `LocalSystem` on the DC so it can act as signed-in users (see [[Admin Actions and S4U]]). It doesn't use an
-all-powerful account of its own: admin actions run with the admin's own permissions, and forgot-password resets use a gMSA that
-can only reset passwords in the OUs you choose.
+It runs as `LocalSystem` on the DC so it can act as signed-in people (S4U). Admin actions run with the admin's own
+rights. The few things nobody is signed in for (forgotten passwords, registration, bedtime) use the broker's rights, and
+SHIP's policy limits them to the OUs, attributes and accounts you allow.
 
-### Can forgot-password reset a Domain Admin's password?
+### Can a forgotten password reset a Domain Admin's password?
 
-No. Delegated reset rights never apply to AD's protected accounts, and that's intentional. Admins can change their own password
-when signed in, and admins can reset other admins from the console if their AD permissions allow it.
+Only if you say so: a recovery profile that names the admins' group and turns on **Allow protected accounts**, ideally
+with two required methods (a code by email and security answers). Without such a profile, protected accounts can't use
+recovery. The built-in Administrator, Guest and krbtgt accounts never can.
 
 ### Does SHIP work without Microsoft Entra ID?
 
-Yes. Users and admins can sign in with their directory password. Entra ID sign-in is optional and adds SSO, MFA and passkeys.
+Yes. People sign in with their AD password (and an authenticator app if you ask for one). Entra sign-in is optional.
+
+### Does it work with Samba AD or OpenLDAP?
+
+Yes, in direct LDAP mode, with a service account. Self-service works the same; the admin console manages users only
+(groups, computers, OUs, the attribute editor, history and the activity log need the broker on a DC), and family
+accounts and delegation aren't offered. See [ldap.md](https://github.com/joshlove007/SHIP/blob/main/docs/ldap.md#what-works-differently).
+
+### Do I need a domain controller on Windows Server 2025?
+
+No particular version is required, but the broker is tested on Windows Server 2025. It needs Windows PowerShell 5.1
+(built into Windows Server) or PowerShell 7 to install.
+
+### Can I run more than one broker?
+
+Not yet: one portal pairs with one broker. Several brokers for high availability are on the
+[ideas list](https://github.com/joshlove007/SHIP/blob/main/docs/ideas.md).
 
 ### Can I embed SHIP in Organizr or another dashboard?
 
-Yes. Set `Ship__Hosting__FrameAncestors__0=https://your-dashboard.example.com` and SHIP will allow that site to frame it.
+Yes. Set `Ship__Hosting__FrameAncestors__0=https://your-dashboard.example.com` on the container and that site may frame
+SHIP.
 
-### Why does the channel need its own port?
+### Can I install it on my phone?
 
-So it can never be reached through your public reverse proxy, and so the broker can't reach the website. Each port only serves
-its own purpose.
+Yes. SHIP is an installable web app: use **Install SHIP** in the account menu (or your browser's own install or "Add to
+Home Screen"). It only caches SHIP's static files, never pages or anything about who's signed in.
+
+### Why does the broker channel need its own port?
+
+So it can never be reached through your public reverse proxy, and the website port can't be used to reach the broker.
+Port 8443 only answers the broker, and only with a pinned certificate.
+
+### How do I move SHIP to a new Docker host?
+
+Copy the config folder (it holds the portal's keys and settings) to the new host and start the same image version
+there, then point the reverse proxy at it. If the DC will reach the portal at a new address, pair the broker again: unpair
+it under **Settings › Broker**, then run the new command from the setup page on the DC.
+
+### How do I pair a different broker, or start over?
+
+Sign in as an admin and use **Unpair** under **Settings › Broker**; the setup page then shows a fresh setup code. If the
+broker can't be reached, delete `broker.json` from the portal's config folder and restart the container. To remove the
+broker from a DC, see [broker.md](https://github.com/joshlove007/SHIP/blob/main/docs/broker.md#4-uninstalling).
+
+### Where do I report a security problem?
+
+Privately, through [GitHub's vulnerability reporting](https://github.com/joshlove007/SHIP/security/advisories/new). See
+[SECURITY.md](https://github.com/joshlove007/SHIP/blob/main/SECURITY.md).
